@@ -1,0 +1,1330 @@
+{
+	"info": {
+		"_postman_id": "logistics-platform-api",
+		"name": "Logistics Platform APIs",
+		"description": "Complete API collection for Logistics Platform - Multi-tenant eCommerce Order Management System",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Organizations (Tenants)",
+			"item": [
+				{
+					"name": "Create Tenant",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const response = pm.response.json();",
+									"    pm.collectionVariables.set(\"tenant_id\", response.id);",
+									"    pm.test(\"Tenant created successfully\", function () {",
+									"        pm.response.to.have.status(201);",
+									"        pm.expect(response).to.have.property('id');",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Test Organization {{$randomInt}}\",\n  \"status\": \"ACTIVE\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/organizations",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"organizations"
+							]
+						},
+						"description": "Create a new organization (tenant)"
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Tenants",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/organizations?page=0&size=10",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"organizations"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "10"
+								}
+							]
+						},
+						"description": "Get all tenants with pagination"
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Tenants - With Filters",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/organizations?status=ACTIVE&name=Acme&page=0&size=20&sort=updatedAt,desc",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"organizations"
+							],
+							"query": [
+								{
+									"key": "status",
+									"value": "ACTIVE"
+								},
+								{
+									"key": "name",
+									"value": "Acme"
+								},
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "20"
+								},
+								{
+									"key": "sort",
+									"value": "updatedAt,desc"
+								}
+							]
+						},
+						"description": "Search tenants with filters (status, name) and pagination"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Tenant by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/organizations/{{tenant_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"organizations",
+								"{{tenant_id}}"
+							]
+						},
+						"description": "Get a specific tenant by ID"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Tenant (Full)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Updated Organization Name\",\n  \"status\": \"ACTIVE\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/organizations/{{tenant_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"organizations",
+								"{{tenant_id}}"
+							]
+						},
+						"description": "Update tenant (full replace - all fields required)"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Tenant (Partial)",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"INACTIVE\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/organizations/{{tenant_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"organizations",
+								"{{tenant_id}}"
+							]
+						},
+						"description": "Update tenant (partial - only provided fields)"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Tenant",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/organizations/{{tenant_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"organizations",
+								"{{tenant_id}}"
+							]
+						},
+						"description": "Delete a tenant by ID"
+					},
+					"response": []
+				}
+			],
+			"description": "Organization (Tenant) management endpoints"
+		},
+		{
+			"name": "Orders",
+			"item": [
+				{
+					"name": "Create Order",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const response = pm.response.json();",
+									"    pm.collectionVariables.set(\"order_id\", response.id);",
+									"    pm.collectionVariables.set(\"external_order_id\", response.externalOrderId);",
+									"    pm.test(\"Order created successfully\", function () {",
+									"        pm.response.to.have.status(201);",
+									"        pm.expect(response).to.have.property('id');",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"orgId\": \"{{tenant_id}}\",\n  \"websiteId\": \"{{store_id}}\",\n  \"externalOrderId\": \"EXT-ORD-{{$randomInt}}\",\n  \"externalOrderNumber\": \"ORD-2024-{{$randomInt}}\",\n  \"status\": \"CREATED\",\n  \"financialStatus\": \"PAID\",\n  \"fulfillmentStatus\": \"UNFULFILLED\",\n  \"customerEmail\": \"customer{{$randomInt}}@example.com\",\n  \"orderTotal\": 199.99,\n  \"currency\": \"USD\",\n  \"orderCreatedAt\": \"2024-01-15T10:30:00\",\n  \"orderUpdatedAt\": \"2024-01-15T10:30:00\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/orders",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"orders"
+							]
+						},
+						"description": "Create a new order or update existing order (upsert based on externalOrderId)"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Order by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders/{{order_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"orders",
+								"{{order_id}}"
+							]
+						},
+						"description": "Retrieve a specific order by its ID"
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Orders",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders?orgId={{tenant_id}}&page=0&size=50",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"orders"
+							],
+							"query": [
+								{
+									"key": "orgId",
+									"value": "{{tenant_id}}"
+								},
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "50"
+								}
+							]
+						},
+						"description": "Get all orders for an organization with pagination"
+					},
+					"response": []
+				},
+				{
+					"name": "Search Orders - Basic",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders?orgId={{tenant_id}}&page=0&size=10",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"orders"
+							],
+							"query": [
+								{
+									"key": "orgId",
+									"value": "{{tenant_id}}"
+								},
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "10"
+								}
+							]
+						},
+						"description": "Search orders with basic pagination"
+					},
+					"response": []
+				},
+				{
+					"name": "Search Orders - With Filters",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders?orgId={{tenant_id}}&status=CREATED&financialStatus=PAID&page=0&size=20&sort=orderUpdatedAt,desc",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"orders"
+							],
+							"query": [
+								{
+									"key": "orgId",
+									"value": "{{tenant_id}}"
+								},
+								{
+									"key": "status",
+									"value": "CREATED"
+								},
+								{
+									"key": "financialStatus",
+									"value": "PAID"
+								},
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "20"
+								},
+								{
+									"key": "sort",
+									"value": "orderUpdatedAt,desc"
+								}
+							]
+						},
+						"description": "Search orders with multiple filters and sorting"
+					},
+					"response": []
+				},
+				{
+					"name": "Search Orders - Date Range",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders?orgId={{tenant_id}}&from=2024-01-01T00:00:00&to=2024-01-31T23:59:59&page=0&size=50",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"orders"
+							],
+							"query": [
+								{
+									"key": "orgId",
+									"value": "{{tenant_id}}"
+								},
+								{
+									"key": "from",
+									"value": "2024-01-01T00:00:00"
+								},
+								{
+									"key": "to",
+									"value": "2024-01-31T23:59:59"
+								},
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "50"
+								}
+							]
+						},
+						"description": "Search orders within a date range"
+					},
+					"response": []
+				},
+				{
+					"name": "Search Orders by External ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders/search?orgId={{tenant_id}}&externalOrderId={{external_order_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"orders",
+								"search"
+							],
+							"query": [
+								{
+									"key": "orgId",
+									"value": "{{tenant_id}}"
+								},
+								{
+									"key": "externalOrderId",
+									"value": "{{external_order_id}}"
+								}
+							]
+						},
+						"description": "Search orders by external order ID or number"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Order",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders/{{order_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"orders",
+								"{{order_id}}"
+							]
+						},
+						"description": "Delete an order by ID"
+					},
+					"response": []
+				}
+			],
+			"description": "Order management endpoints"
+		},
+		{
+			"name": "Fulfillments",
+			"item": [
+				{
+					"name": "Create Fulfillment",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const response = pm.response.json();",
+									"    pm.collectionVariables.set(\"fulfillment_id\", response.id);",
+									"    pm.test(\"Fulfillment created successfully\", function () {",
+									"        pm.response.to.have.status(201);",
+									"        pm.expect(response).to.have.property('id');",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"externalFulfillmentId\": \"FULF-{{$randomInt}}\",\n  \"status\": \"CREATED\",\n  \"carrier\": \"UPS\",\n  \"serviceLevel\": \"GROUND\",\n  \"shippedAt\": \"2024-01-16T16:00:00\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/orders/{{order_id}}/fulfillments",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"orders",
+								"{{order_id}}",
+								"fulfillments"
+							]
+						},
+						"description": "Create a fulfillment for an order"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Fulfillment by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders/{{order_id}}/fulfillments/{{fulfillment_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"orders",
+								"{{order_id}}",
+								"fulfillments",
+								"{{fulfillment_id}}"
+							]
+						},
+						"description": "Get a specific fulfillment by ID"
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Fulfillments",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders/{{order_id}}/fulfillments?page=0&size=50",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"orders",
+								"{{order_id}}",
+								"fulfillments"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "50"
+								}
+							]
+						},
+						"description": "Get all fulfillments for an order with pagination"
+					},
+					"response": []
+				},
+				{
+					"name": "List Fulfillments - Basic",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders/{{order_id}}/fulfillments?page=0&size=10",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"orders",
+								"{{order_id}}",
+								"fulfillments"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "10"
+								}
+							]
+						},
+						"description": "List fulfillments with basic pagination"
+					},
+					"response": []
+				},
+				{
+					"name": "List Fulfillments - With Filters",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders/{{order_id}}/fulfillments?status=SHIPPED&carrier=UPS&page=0&size=20&sort=updatedAt,desc",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"orders",
+								"{{order_id}}",
+								"fulfillments"
+							],
+							"query": [
+								{
+									"key": "status",
+									"value": "SHIPPED"
+								},
+								{
+									"key": "carrier",
+									"value": "UPS"
+								},
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "20"
+								},
+								{
+									"key": "sort",
+									"value": "updatedAt,desc"
+								}
+							]
+						},
+						"description": "List fulfillments with status and carrier filters"
+					},
+					"response": []
+				},
+				{
+					"name": "Search Fulfillments by External ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders/{{order_id}}/fulfillments/search?externalFulfillmentId=FULF-001",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"orders",
+								"{{order_id}}",
+								"fulfillments",
+								"search"
+							],
+							"query": [
+								{
+									"key": "externalFulfillmentId",
+									"value": "FULF-001"
+								}
+							]
+						},
+						"description": "Search fulfillments by external fulfillment ID"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Fulfillment",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders/{{order_id}}/fulfillments/{{fulfillment_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"orders",
+								"{{order_id}}",
+								"fulfillments",
+								"{{fulfillment_id}}"
+							]
+						},
+						"description": "Delete a fulfillment by ID"
+					},
+					"response": []
+				}
+			],
+			"description": "Fulfillment management endpoints"
+		},
+		{
+			"name": "Order Items",
+			"item": [
+				{
+					"name": "Create Order Item",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const response = pm.response.json();",
+									"    pm.collectionVariables.set(\"order_item_id\", response.id);",
+									"    pm.test(\"Order item created successfully\", function () {",
+									"        pm.response.to.have.status(201);",
+									"        pm.expect(response).to.have.property('id');",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"externalLineItemId\": \"LINE-{{$randomInt}}\",\n  \"sku\": \"SKU-{{$randomInt}}\",\n  \"title\": \"Test Product {{$randomInt}}\",\n  \"quantityOrdered\": 2,\n  \"unitPrice\": 29.99\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/orders/{{order_id}}/items",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"orders",
+								"{{order_id}}",
+								"items"
+							]
+						},
+						"description": "Create a new order item for an order (upsert based on externalLineItemId)"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Order Item by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders/{{order_id}}/items/{{order_item_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"orders",
+								"{{order_id}}",
+								"items",
+								"{{order_item_id}}"
+							]
+						},
+						"description": "Get a specific order item by ID"
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Order Items",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders/{{order_id}}/items?page=0&size=50",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"orders",
+								"{{order_id}}",
+								"items"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "50"
+								}
+							]
+						},
+						"description": "Get all order items for an order with pagination"
+					},
+					"response": []
+				},
+				{
+					"name": "List Order Items - Basic",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders/{{order_id}}/items?page=0&size=10",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"orders",
+								"{{order_id}}",
+								"items"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "10"
+								}
+							]
+						},
+						"description": "List order items with basic pagination"
+					},
+					"response": []
+				},
+				{
+					"name": "List Order Items - With Filters",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders/{{order_id}}/items?sku=SKU-123&page=0&size=20&sort=updatedAt,desc",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"orders",
+								"{{order_id}}",
+								"items"
+							],
+							"query": [
+								{
+									"key": "sku",
+									"value": "SKU-123"
+								},
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "20"
+								},
+								{
+									"key": "sort",
+									"value": "updatedAt,desc"
+								}
+							]
+						},
+						"description": "List order items with SKU filter"
+					},
+					"response": []
+				},
+				{
+					"name": "Search Order Items by External Line Item ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders/{{order_id}}/items/search?externalLineItemId=LINE-001",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"orders",
+								"{{order_id}}",
+								"items",
+								"search"
+							],
+							"query": [
+								{
+									"key": "externalLineItemId",
+									"value": "LINE-001"
+								}
+							]
+						},
+						"description": "Search order items by external line item ID"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Order Item (Full)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"externalLineItemId\": \"LINE-001\",\n  \"sku\": \"SKU-456\",\n  \"title\": \"Updated Product\",\n  \"quantityOrdered\": 3,\n  \"unitPrice\": 39.99\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/orders/{{order_id}}/items/{{order_item_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"orders",
+								"{{order_id}}",
+								"items",
+								"{{order_item_id}}"
+							]
+						},
+						"description": "Update order item (full replace - all fields required)"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Order Item (Partial)",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"quantityOrdered\": 5,\n  \"unitPrice\": 49.99\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/orders/{{order_id}}/items/{{order_item_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"orders",
+								"{{order_id}}",
+								"items",
+								"{{order_item_id}}"
+							]
+						},
+						"description": "Update order item (partial - only provided fields)"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Order Item",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/orders/{{order_id}}/items/{{order_item_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"orders",
+								"{{order_id}}",
+								"items",
+								"{{order_item_id}}"
+							]
+						},
+						"description": "Delete an order item by ID"
+					},
+					"response": []
+				}
+			],
+			"description": "Order Item management endpoints"
+		},
+		{
+			"name": "Stores (Websites)",
+			"item": [
+				{
+					"name": "Create Store",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const response = pm.response.json();",
+									"    pm.collectionVariables.set(\"store_id\", response.id);",
+									"    pm.test(\"Store created successfully\", function () {",
+									"        pm.response.to.have.status(201);",
+									"        pm.expect(response).to.have.property('id');",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"code\": \"STORE-{{$randomInt}}\",\n  \"name\": \"Test Store {{$randomInt}}\",\n  \"platform\": \"SHOPIFY\",\n  \"domain\": \"store{{$randomInt}}.example.com\",\n  \"status\": \"ACTIVE\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/organizations/{{tenant_id}}/websites",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"organizations",
+								"{{tenant_id}}",
+								"websites"
+							]
+						},
+						"description": "Create a new store/website for an organization"
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Stores",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/organizations/{{tenant_id}}/websites?page=0&size=10",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"organizations",
+								"{{tenant_id}}",
+								"websites"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "10"
+								}
+							]
+						},
+						"description": "Get all stores/websites for an organization with pagination"
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Stores - With Filters",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/organizations/{{tenant_id}}/websites?status=ACTIVE&platform=SHOPIFY&page=0&size=20&sort=updatedAt,desc",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"organizations",
+								"{{tenant_id}}",
+								"websites"
+							],
+							"query": [
+								{
+									"key": "status",
+									"value": "ACTIVE"
+								},
+								{
+									"key": "platform",
+									"value": "SHOPIFY"
+								},
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "20"
+								},
+								{
+									"key": "sort",
+									"value": "updatedAt,desc"
+								}
+							]
+						},
+						"description": "Search stores with filters (status, platform) and pagination"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Store by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/organizations/{{tenant_id}}/websites/{{store_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"organizations",
+								"{{tenant_id}}",
+								"websites",
+								"{{store_id}}"
+							]
+						},
+						"description": "Get a specific store/website by ID"
+					},
+					"response": []
+				},
+				{
+					"name": "Search Stores by Code/Domain",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/organizations/{{tenant_id}}/websites/search?code=ACME-US",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"organizations",
+								"{{tenant_id}}",
+								"websites",
+								"search"
+							],
+							"query": [
+								{
+									"key": "code",
+									"value": "ACME-US"
+								}
+							]
+						},
+						"description": "Search stores by code or domain"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Store (Full)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"code\": \"UPDATED-CODE\",\n  \"name\": \"Updated Store Name\",\n  \"platform\": \"SHOPIFY\",\n  \"domain\": \"updated.example.com\",\n  \"status\": \"ACTIVE\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/organizations/{{tenant_id}}/websites/{{store_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"organizations",
+								"{{tenant_id}}",
+								"websites",
+								"{{store_id}}"
+							]
+						},
+						"description": "Update store (full replace - all fields required)"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Store (Partial)",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"INACTIVE\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/organizations/{{tenant_id}}/websites/{{store_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"organizations",
+								"{{tenant_id}}",
+								"websites",
+								"{{store_id}}"
+							]
+						},
+						"description": "Update store (partial - only provided fields)"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Store",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/organizations/{{tenant_id}}/websites/{{store_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"organizations",
+								"{{tenant_id}}",
+								"websites",
+								"{{store_id}}"
+							]
+						},
+						"description": "Delete a store/website by ID"
+					},
+					"response": []
+				}
+			],
+			"description": "Store (Website) management endpoints"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080",
+			"type": "string"
+		},
+		{
+			"key": "admin_username",
+			"value": "admin",
+			"type": "string"
+		},
+		{
+			"key": "admin_password",
+			"value": "admin123",
+			"type": "string"
+		},
+		{
+			"key": "tenant_id",
+			"value": "550e8400-e29b-41d4-a716-446655440000",
+			"type": "string"
+		},
+		{
+			"key": "store_id",
+			"value": "660e8400-e29b-41d4-a716-446655440000",
+			"type": "string"
+		},
+		{
+			"key": "order_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "fulfillment_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "external_order_id",
+			"value": "EXT-ORD-001",
+			"type": "string"
+		},
+		{
+			"key": "order_item_id",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"auth": {
+		"type": "basic",
+		"basic": [
+			{
+				"key": "username",
+				"value": "{{admin_username}}",
+				"type": "string"
+			},
+			{
+				"key": "password",
+				"value": "{{admin_password}}",
+				"type": "string"
+			}
+		]
+	}
+}
